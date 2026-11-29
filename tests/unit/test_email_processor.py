@@ -1,5 +1,8 @@
 import pytest
 
+from invoice_automation.dto.attachment_dto import (
+    AttachmentStatus,
+)
 from invoice_automation.services.email_processor import EmailProcessor
 
 
@@ -37,3 +40,30 @@ def test_supported_attachment_types(content_type):
 
 def test_unsupported_attachment_type():
     assert EmailProcessor.validate_attachment_type("application/zip") is False
+
+
+def test_attachment_status_is_too_large():
+    status = EmailProcessor.get_attachment_status(
+        size_bytes=20 * 1024 * 1024,
+        content_type="application/pdf",
+    )
+
+    assert status == AttachmentStatus.TOO_LARGE
+
+
+def test_attachment_status_is_unsupported():
+    status = EmailProcessor.get_attachment_status(
+        size_bytes=5 * 1024 * 1024,
+        content_type="application/zip",
+    )
+
+    assert status == AttachmentStatus.UNSUPPORTED
+
+
+def test_attachment_status_is_pending():
+    status = EmailProcessor.get_attachment_status(
+        size_bytes=5 * 1024 * 1024,
+        content_type="application/pdf",
+    )
+
+    assert status == AttachmentStatus.PENDING

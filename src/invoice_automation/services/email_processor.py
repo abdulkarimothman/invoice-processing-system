@@ -1,4 +1,7 @@
-from invoice_automation.dto.attachment_dto import AttachmentStatus
+from invoice_automation.dto.attachment_dto import (
+    AttachmentStatus,
+    EmailAttachmentDTO,
+)
 
 
 class EmailProcessor:
@@ -33,3 +36,15 @@ class EmailProcessor:
             return AttachmentStatus.UNSUPPORTED
 
         return AttachmentStatus.PENDING
+
+    @classmethod
+    def process_attachment(
+        cls,
+        attachment: EmailAttachmentDTO,
+    ) -> EmailAttachmentDTO:
+        status = cls.get_attachment_status(
+            size_bytes=attachment.size_bytes,
+            content_type=attachment.content_type,
+        )
+
+        return attachment.model_copy(update={"processing_status": status})
